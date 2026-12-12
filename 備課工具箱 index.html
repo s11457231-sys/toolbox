@@ -1,0 +1,682 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>備課工具箱</title>
+<style>
+:root{
+--bg:#f2f5f7; --surface:#ffffff; --surface2:#eef3f5; --ink:#17242e; --muted:#5b6b76; --line:#d7e0e6;
+--teal:#0f766e; --teal-dark:#0b5e57; --teal-soft:#e0f2f0;
+--amber:#b45309; --amber-soft:#fef3c7;
+--rose:#be3455; --rose-soft:#fde8ec;
+--indigo:#4338ca; --indigo-soft:#e6e4fb;
+--green:#15803d; --green-soft:#dcf2e3;
+--radius:18px; --shadow:0 8px 28px rgba(23,36,46,.08);
+}
+@media (prefers-color-scheme: dark){
+:root{ --bg:#0f171c; --surface:#18242c; --surface2:#1e2e38; --ink:#edf3f5; --muted:#9db0bb; --line:#2c404d; --teal-soft:#123a36; --amber-soft:#3d2f0d; --rose-soft:#3d1a24; --indigo-soft:#272354; --green-soft:#14301f; --shadow:0 8px 28px rgba(0,0,0,.35);}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;line-height:1.65;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+a{color:var(--teal-dark)} @media(prefers-color-scheme:dark){a{color:#5eead4}}
+button,[role="button"],select,input,textarea{font:inherit}
+button,select,input:not([type="checkbox"]){min-height:44px}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+/* header */
+.topbar{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.topbar-in{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:11px;font-weight:900;font-size:1.12rem;letter-spacing:.02em;white-space:nowrap}
+.brand-mark{width:42px;height:42px;border-radius:12px;background:var(--teal);color:#fff;display:grid;place-items:center;font-family:"Noto Serif TC",serif;font-size:1.25rem;flex:none}
+.topnav{display:flex;gap:4px;flex-wrap:wrap}
+.topnav a{text-decoration:none;color:var(--ink);font-size:.9rem;font-weight:700;padding:10px 12px;border-radius:999px}
+.topnav a:hover{background:var(--surface2)}
+@media(max-width:640px){.topnav a{padding:10px 8px;font-size:.84rem}}
+/* hero */
+.hero{padding:34px 0 8px}
+.hero h1{font-family:"Noto Serif TC","Noto Sans TC",serif;font-size:clamp(2.1rem,6vw,3.4rem);line-height:1.15;margin:0 0 10px}
+.hero h1 em{font-style:normal;color:var(--teal)}
+.hero p.lead{font-size:1.06rem;color:var(--muted);max-width:760px;margin:0 0 18px}
+.hero-stats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 16px;box-shadow:var(--shadow)}
+.stat b{font-size:1.25rem;display:block;line-height:1.2}
+.stat span{font-size:.82rem;color:var(--muted)}
+/* workflow */
+.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:6px 0 26px}
+@media(max-width:900px){.flow{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:480px){.flow{grid-template-columns:1fr}}
+.flow-step{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:13px 14px}
+.flow-step.n{font-size:.75rem;font-weight:900;color:var(--teal);letter-spacing:.08em}
+.flow-step b{display:block;margin:2px 0 2px}
+.flow-step span{font-size:.84rem;color:var(--muted)}
+/* search/filter */
+.toolbar{position:sticky;top:63px;z-index:20;background:var(--bg);padding:10px 0 12px}
+@media(max-width:640px){.toolbar{top:61px}}
+.searchrow{display:flex;gap:10px;flex-wrap:wrap}
+.searchbox{flex:1;min-width:220px;display:flex;align-items:center;gap:8px;background:var(--surface);border:1.5px solid var(--line);border-radius:999px;padding:0 16px}
+.searchbox input{border:0;background:transparent;flex:1;min-width:0;color:var(--ink);outline:none;min-height:46px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chip{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:9px 15px;cursor:pointer;font-weight:700;font-size:.88rem;min-height:40px}
+.chip[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:#fff}
+.result-note{font-size:.86rem;color:var(--muted);margin-top:8px}
+/* sections */
+section.block{padding:22px 0 6px;scroll-margin-top:70px}
+.sec-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:4px}
+.sec-head h2{font-family:"Noto Serif TC",serif;font-size:1.55rem;margin:0}
+.sec-head p{color:var(--muted);margin:0;font-size:.95rem}
+/* cards */
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px}
+@media(max-width:980px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:620px){.grid{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;display:flex;flex-direction:column;gap:9px;box-shadow:var(--shadow)}
+.card[hidden]{display:none}
+.card.is-hidden{display:none!important}
+.card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.tile{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;font-family:"Noto Serif TC",serif;font-weight:900;font-size:1.2rem;flex:none}
+.t-teal{background:var(--teal-soft);color:var(--teal-dark)} @media(prefers-color-scheme:dark){.t-teal{color:#5eead4}}
+.t-amber{background:var(--amber-soft);color:var(--amber)}
+.t-rose{background:var(--rose-soft);color:var(--rose)}
+.t-indigo{background:var(--indigo-soft);color:var(--indigo)} @media(prefers-color-scheme:dark){.t-indigo{color:#a5b4fc}}
+.t-green{background:var(--green-soft);color:var(--green)} @media(prefers-color-scheme:dark){.t-green{color:#86efac}}
+.badge{font-size:.72rem;font-weight:800;border-radius:999px;padding:4px 9px;background:var(--surface2);color:var(--muted);white-space:nowrap}
+.badge.core{background:var(--teal);color:#fff}
+.badge.new{background:var(--rose);color:#fff}
+.card h3{margin:0;font-size:1.08rem;line-height:1.4}
+.card.pain{font-size:.9rem;margin:0}
+.card.pain b{color:var(--rose)}
+.card dl{margin:0;display:grid;gap:4px;font-size:.86rem}
+.card dl div{display:flex;gap:8px}
+.card dt{color:var(--muted);flex:none;font-weight:700}
+.card dd{margin:0}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tags span{font-size:.74rem;background:var(--surface2);border-radius:999px;padding:3px 9px;color:var(--muted);font-weight:700}
+.card.go{margin-top:auto;display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:11px;padding:11px 16px;font-weight:800;text-decoration:none;cursor:pointer;border:0;min-height:44px;font-size:.92rem}
+.btn-main{background:var(--teal);color:#fff}
+.btn-main:hover{background:var(--teal-dark)}
+.btn-ghost{background:var(--surface2);color:var(--ink);border:1px solid var(--line)}
+.save-note{font-size:.8rem;color:var(--teal-dark);font-weight:700} @media(prefers-color-scheme:dark){.save-note{color:#5eead4}}
+/* workspace */
+.workspace{background:var(--surface);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);margin-top:14px;overflow:hidden}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;padding:14px 14px 0}
+.tab{border:1.5px solid var(--line);background:var(--surface2);color:var(--ink);border-radius:999px;padding:10px 15px;font-weight:800;cursor:pointer;font-size:.9rem;min-height:44px}
+.tab[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.panel{padding:18px;display:none}
+.panel.active{display:block}
+.panel h3{margin:0 0 4px;font-size:1.25rem}
+.panel.sub{color:var(--muted);margin:0 0 14px;font-size:.93rem}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:700px){.form-grid{grid-template-columns:1fr}}
+.field label{display:block;font-weight:800;font-size:.88rem;margin-bottom:5px}
+.field input,.field select,.field textarea{width:100%;border:1.5px solid var(--line);border-radius:11px;padding:10px 12px;background:var(--surface);color:var(--ink)}
+.field textarea{min-height:74px;resize:vertical}
+.field.hint{font-size:.8rem;color:var(--muted);margin-top:4px}
+.checks{display:flex;gap:8px;flex-wrap:wrap}
+.check{display:inline-flex;align-items:center;gap:7px;border:1.5px solid var(--line);border-radius:999px;padding:9px 13px;font-size:.87rem;font-weight:700;cursor:pointer;min-height:40px}
+.check input{width:18px;height:18px;accent-color:var(--teal)}
+.panel-actions{display:flex;gap:9px;flex-wrap:wrap;margin:16px 0 12px}
+.output{width:100%;min-height:230px;border:1.5px dashed var(--line);border-radius:13px;background:var(--surface2);color:var(--ink);padding:14px;font-family:ui-monospace,Consolas,monospace;font-size:.85rem;line-height:1.7;resize:vertical}
+.status{font-size:.86rem;color:var(--teal-dark);min-height:1.4em;font-weight:700} @media(prefers-color-scheme:dark){.status{color:#5eead4}}
+.align-note{border-radius:12px;background:var(--amber-soft);padding:11px 14px;font-size:.87rem;margin-top:12px}
+.align-note b{color:var(--amber)}
+/* level table */
+.table-wrap{overflow-x:auto;margin-top:12px}
+table{border-collapse:collapse;width:100%;min-width:640px;background:var(--surface);border-radius:14px;overflow:hidden}
+th,td{border:1px solid var(--line);padding:10px 12px;text-align:left;font-size:.9rem;vertical-align:top}
+th{background:var(--surface2)}
+@media(max-width:700px){
+  .table-wrap{overflow:visible}
+  table{min-width:0}
+  table,tr,td{display:block;width:100%}
+  table tr:first-child{display:none}
+  table tr{margin-bottom:12px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)}
+  table td{border:0;border-bottom:1px solid var(--line)}
+  table td:last-child{border-bottom:0}
+  table td::before{content:attr(data-label);display:block;font-size:.74rem;font-weight:800;color:var(--muted);margin-bottom:2px}
+}
+/* tips */
+.tips{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px}
+@media(max-width:900px){.tips{grid-template-columns:1fr}}
+.tip{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:17px;box-shadow:var(--shadow)}
+.tip b{display:block;margin-bottom:5px}
+.tip p{margin:0;font-size:.9rem;color:var(--muted)}
+footer{padding:34px 0 20px;color:var(--muted);font-size:.86rem;text-align:center}
+.gap-preview{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+@media(max-width:700px){.gap-preview{grid-template-columns:1fr}}
+.gap-sheet{border:2px solid var(--ink);border-radius:12px;padding:14px;background:var(--surface)}
+.gap-sheet h4{margin:0 0 8px}
+.gap-sheet ul{margin:0;padding-left:20px;font-size:.9rem}
+.gap-sheet.blank{border-bottom:1.5px dashed var(--muted);min-height:1.5em;margin:6px 0}
+/* back-to-filter floating button */
+.to-top{position:fixed;right:16px;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 16px);z-index:40;display:inline-flex;align-items:center;gap:7px;min-height:52px;padding:13px 20px;border:0;border-radius:999px;background:var(--teal);color:#fff;font-weight:800;font-size:.95rem;box-shadow:0 10px 26px rgba(15,118,110,.35);cursor:pointer;opacity:0;visibility:hidden;transform:translateY(10px);pointer-events:none;transition:opacity .25s ease,transform .25s ease,visibility .25s ease}
+.to-top.show{opacity:1;visibility:visible;transform:none;pointer-events:auto}
+.to-top:hover{background:var(--teal-dark)}
+@media (prefers-reduced-motion: reduce){.to-top{transition:none}}
+</style>
+</head>
+<body>
+
+<div class="topbar"><div class="wrap topbar-in">
+<div class="brand"><span class="brand-mark">備</span>備課工具箱</div>
+<nav class="topnav" aria-label="主要導覽">
+<a href="#tools">工具總覽</a><a href="#workspace">線上工作區</a><a href="#levels">程度對照</a><a href="#tips">備課心法</a>
+</nav>
+</div></div>
+
+<div class="wrap">
+<div class="hero">
+<h1>備課工具箱<br>一頁打開，<em>整課備完</em>。</h1>
+<p class="lead">為 L2 華語老師設計的備課入口：生詞、語法、圖像、聽力、漢字、資訊差活動——先在工作區填幾個欄位，立刻產出可複製的提示詞與工作單，再串接國教院、語音與互動平台完成整份教材。不用在十幾個分頁之間來回跳。</p>
+<div class="hero-stats">
+<div class="stat"><b>14 個工具</b><span>7 個內建生成器 ＋ 7 個外部平台</span></div>
+<div class="stat"><b>約省 70 分鐘</b><span>每課從找素材到出練習的估算</span></div>
+<div class="stat"><b>A1 – C1</b><span>所有生成器都先鎖定學習者程度</span></div>
+</div>
+</div>
+
+<div class="flow" aria-label="建議備課流程">
+<div class="flow-step"><span class="n">STEP 1</span><b>定程度</b><span>先到「程度對照」確認詞彙與句長上限。</span></div>
+<div class="flow-step"><span class="n">STEP 2</span><b>做簡報</b><span>生詞＋語法兩個提示詞生成器，貼給 AI 就成稿。</span></div>
+<div class="flow-step"><span class="n">STEP 3</span><b>配圖配音</b><span>表徵圖提示詞、臺灣口音語音、影片字幕接著上。</span></div>
+<div class="flow-step"><span class="n">STEP 4</span><b>練聽說</b><span>聽力三明治出稿出題，資訊差工作單逼學生開口。</span></div>
+<div class="flow-step"><span class="n">STEP 5</span><b>收尾檢核</b><span>漢字故事卡＋互動練習，確認學生真的學會。</span></div>
+</div>
+
+<section class="block" id="tools">
+<div class="sec-head"><h2>工具總覽</h2><p>搜尋或點分類，馬上找到這一課要用的工具。</p></div>
+<div class="toolbar" id="filterBar">
+<div class="searchrow">
+<label class="searchbox"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="搜尋工具：試試「聽力」「漢字」「字幕」「簡報」…" aria-label="搜尋工具"></label>
+</div>
+<div class="chips" id="chipBar" role="group" aria-label="工具分類">
+<button type="button" class="chip" data-cat="all" aria-pressed="true">全部 14</button>
+<button type="button" class="chip" data-cat="core" aria-pressed="false">基礎必備</button>
+<button type="button" class="chip" data-cat="original" aria-pressed="false">自創工具</button>
+<button type="button" class="chip" data-cat="slide" aria-pressed="false">簡報提示詞</button>
+<button type="button" class="chip" data-cat="media" aria-pressed="false">圖像影音</button>
+<button type="button" class="chip" data-cat="audio" aria-pressed="false">語音聽力</button>
+<button type="button" class="chip" data-cat="interact" aria-pressed="false">互動練習</button>
+<button type="button" class="chip" data-cat="data" aria-pressed="false">資料庫</button>
+</div>
+<p class="result-note" id="resultNote" role="status"></p>
+</div>
+
+<div class="grid" id="cardGrid">
+<!-- 01 -->
+<article class="card" data-cats="core slide" data-kw="生詞 簡報 提示詞 詞彙 簡報製作 vocabulary slides prompt">
+<div class="card-top"><span class="tile t-teal">詞</span><span class="badge core">基礎必備 · 內建可用</span></div>
+<h3>1. 生詞簡報製作提示詞生成器</h3>
+<p class="pain"><b>痛點：</b>生詞一個一個做投影片最耗時，還常不小心用到超綱詞彙。</p>
+<dl><div><dt>輸入</dt><dd>生詞清單、程度、每詞頁數需求</dd></div><div><dt>產出</dt><dd>可直接貼給 AI 的簡報提示詞：注音／拼音、詞性、情境例句、圖像建議、隨堂小題</dd></div></dl>
+<div class="tags"><span>TOCFL A1–B2</span><span>約省 25 分鐘</span><span>讀 · 寫</span></div>
+<div class="go"><a class="btn btn-main" href="#workspace" data-open-tab="vocab">在工作區打開</a></div>
+</article>
+<!-- 02 -->
+<article class="card" data-cats="core slide" data-kw="語法 簡報 提示詞 句型 grammar 的地得 把字句 被字句">
+<div class="card-top"><span class="tile t-teal">法</span><span class="badge core">基礎必備 · 內建可用</span></div>
+<h3>2. 語法點簡報製作提示詞生成器</h3>
+<p class="pain"><b>痛點：</b>語法講太深學生怕、講太淺又講錯；例句還要自己想半天。</p>
+<dl><div><dt>輸入</dt><dd>語法點、程度、課時、教學重點</dd></div><div><dt>產出</dt><dd>含情境導入→規則歸納→對比例句→分層練習→檢核的完整簡報提示詞，並附防錯提醒</dd></div></dl>
+<div class="tags"><span>TOCFL A1–C1</span><span>約省 20 分鐘</span><span>讀 · 說</span></div>
+<div class="go"><a class="btn btn-main" href="#workspace" data-open-tab="grammar">在工作區打開</a></div>
+</article>
+<!-- 03 -->
+<article class="card" data-cats="core media" data-kw="生詞 示意 表徵 圖 影片 圖像 生成 image video 視覺">
+<div class="card-top"><span class="tile t-amber">圖</span><span class="badge core">基礎必備 · 內建可用</span></div>
+<h3>3. 生詞示意表徵圖／影片生成器</h3>
+<p class="pain"><b>痛點：</b>抽象詞（例如「尷尬」「猶豫」）找不到對的圖，找圖又怕版權與文化不合。</p>
+<dl><div><dt>輸入</dt><dd>生詞、詞義情境、想要照片／插畫／短影片</dd></div><div><dt>產出</dt><dd>中英雙語繪圖提示詞＋短影片三鏡分鏡腳本＋課堂提問句，貼進任何生成工具就能出圖</dd></div></dl>
+<div class="tags"><span>抽象詞最有感</span><span>約省 15 分鐘</span><span>看 · 說</span></div>
+<div class="go"><a class="btn btn-main" href="#workspace" data-open-tab="visual">在工作區打開</a><a class="btn btn-ghost" href="https://www.vidnoz.com/" target="_blank" rel="noopener">Vidnoz 做影片 ↗</a></div>
+</article>
+<!-- 04 -->
+<article class="card" data-cats="core data" data-kw="教材 比對 資料庫 國教院 等級 coct 語料庫 tocfl 難度 分級">
+<div class="card-top"><span class="tile t-indigo">級</span><span class="badge core">基礎必備 · 內建＋外連</span></div>
+<h3>4. 教材比對資料庫（國教院 COCT）</h3>
+<p class="pain"><b>痛點：</b>自選文章到底是 A2 還是 B1？憑感覺選材，最常選到太難的。</p>
+<dl><div><dt>輸入</dt><dd>貼上一段課文或自編短文</dd></div><div><dt>產出</dt><dd>本站先做句長與篇幅的快速健檢，再連到國教院 COCT 查詞彙等級與教材比對，做最後確認</dd></div></dl>
+<div class="tags"><span>選材把關</span><span>約省 10 分鐘</span><span>讀</span></div>
+<div class="go"><a class="btn btn-main" href="#workspace" data-open-tab="level">先做快速健檢</a><a class="btn btn-ghost" href="https://coct.naer.edu.tw/" target="_blank" rel="noopener">國教院 COCT ↗</a></div>
+</article>
+<!-- 05 -->
+<article class="card" data-cats="core interact" data-kw="information gap 資訊差 工作單 雙人 口語 溝通 worksheet pair work">
+<div class="card-top"><span class="tile t-green">差</span><span class="badge core">基礎必備 · 內建可用</span></div>
+<h3>5. Information Gap 資訊差工作單生成器</h3>
+<p class="pain"><b>痛點：</b>口語活動最難設計——要讓學生「非開口問不可」，A／B 兩張還不能寫錯位。</p>
+<dl><div><dt>輸入</dt><dd>主題、程度、A／B 各自握有的資訊</dd></div><div><dt>產出</dt><dd>A 卷、B 卷兩張互補工作單＋教師版答案與引導句，印出來就能分組進行</dd></div></dl>
+<div class="tags"><span>雙人活動</span><span>約省 20 分鐘</span><span>說 · 聽</span></div>
+<div class="go"><a class="btn btn-main" href="#workspace" data-open-tab="gap">在工作區打開</a></div>
+</article>
+<!-- 06 -->
+<article class="card" data-cats="original audio" data-kw="聽力 自創 分級 朗讀 題目 listening 三明治 聽寫">
+<div class="card-top"><span class="tile t-rose">聽</span><span class="badge new">自創工具 A · 內建可用</span></div>
+<h3>6. 聽力三明治：分級聽力稿＋題目＋朗讀稿生成器</h3>
+<p class="pain"><b>痛點：</b>L2 學生最怕聽力——語速太快、生詞太多、聽完不知道考什麼；老師自己錄又沒臺灣口音。</p>
+<dl><div><dt>輸入</dt><dd>主題、程度、長度、想要的題型</dd></div><div><dt>產出</dt><dd>「前段生詞暖身＋中段分級聽力稿＋後段分層題目」三層一次到位，朗讀稿可直接貼到雅婷／VOAI 生成臺灣口音音檔</dd></div></dl>
+<div class="tags"><span>聽力痛點專攻</span><span>約省 30 分鐘</span><span>聽 · 說</span></div>
+<div class="go"><a class="btn btn-main" href="#workspace" data-open-tab="listening">在工作區打開</a></div>
+</article>
+<!-- 07 -->
+<article class="card" data-cats="original interact" data-kw="漢字 自創 部件 拆解 筆順 故事卡 寫字 hanzi 字卡">
+<div class="card-top"><span class="tile t-rose">字</span><span class="badge new">自創工具 B · 內建可用</span></div>
+<h3>7. 漢字故事卡：部件拆解＋記憶故事＋練習單生成器</h3>
+<p class="pain"><b>痛點：</b>漢字是 L2 學生公認第一痛——只會死背筆畫，寫完就忘，老師還要一字一字想部首講法。</p>
+<dl><div><dt>輸入</dt><dd>本課漢字（一次最多 8 字）、程度</dd></div><div><dt>產出</dt><dd>每字一張故事卡規格：部件拆解、圖像記憶故事、易混字提醒、描紅＋造句練習欄，可直接交給 AI 或製圖工具成卡</dd></div></dl>
+<div class="tags"><span>漢字痛點專攻</span><span>約省 20 分鐘</span><span>寫 · 讀</span></div>
+<div class="go"><a class="btn btn-main" href="#workspace" data-open-tab="hanzi">在工作區打開</a></div>
+</article>
+<!-- 08 -->
+<article class="card" data-cats="data" data-kw="國教院 coct 語料庫 詞彙 等級 查詢 資料庫">
+<div class="card-top"><span class="tile t-indigo">庫</span><span class="badge">外部平台</span></div>
+<h3>8. 國教院 COCT 華語文語料庫</h3>
+<p class="pain"><b>用在這步：</b>查單詞的真實使用例句、詞彙等級與共現詞，幫例句把關。</p>
+<dl><div><dt>適合</dt><dd>備課查證、選材分級、設計例句時</dd></div></dl>
+<div class="tags"><span>權威語料</span><span>免費</span></div>
+<div class="go"><a class="btn btn-main" href="https://coct.naer.edu.tw/" target="_blank" rel="noopener">開啟 COCT ↗</a></div>
+</article>
+<!-- 09 -->
+<article class="card" data-cats="interact" data-kw="lumi h5p 互動 練習 拖拉 配對 測驗 interactive">
+<div class="card-top"><span class="tile t-green">互</span><span class="badge">外部平台</span></div>
+<h3>9. Lumi（H5P）互動教材平台</h3>
+<p class="pain"><b>用在這步：</b>把工作區產出的題目做成可點、可拖、可自動批改的互動練習。</p>
+<dl><div><dt>適合</dt><dd>課堂互動題、課後自學練習、翻轉教室</dd></div></dl>
+<div class="tags"><span>H5P</span><span>可嵌入簡報</span></div>
+<div class="go"><a class="btn btn-main" href="https://lumi.education/en/" target="_blank" rel="noopener">開啟 Lumi ↗</a></div>
+</article>
+<!-- 10 -->
+<article class="card" data-cats="media audio" data-kw="turboscribe 字幕 影片 轉錄 subtitle 逐字稿 聽力素材">
+<div class="card-top"><span class="tile t-amber">幕</span><span class="badge">外部平台</span></div>
+<h3>10. TurboScribe 影片字幕工具</h3>
+<p class="pain"><b>用在這步：</b>把 YouTube 影片或錄音一鍵轉成字幕與逐字稿，再改編成聽力教材。</p>
+<dl><div><dt>適合</dt><dd>真實語料聽力課、影片教學、逐字稿校對</dd></div></dl>
+<div class="tags"><span>自動字幕</span><span>支援中文</span></div>
+<div class="go"><a class="btn btn-main" href="https://turboscribe.ai/zh-TW/" target="_blank" rel="noopener">開啟 TurboScribe ↗</a></div>
+</article>
+<!-- 11 -->
+<article class="card" data-cats="media" data-kw="vidnoz ai 影片 虛擬 人物 講解 影片生成">
+<div class="card-top"><span class="tile t-amber">影</span><span class="badge">外部平台</span></div>
+<h3>11. Vidnoz AI 影片生成</h3>
+<p class="pain"><b>用在這步：</b>把表徵圖生成器的分鏡腳本，做成有虛擬人物講解的短影片。</p>
+<dl><div><dt>適合</dt><dd>情境導入影片、生詞情境短片、文化介紹</dd></div></dl>
+<div class="tags"><span>AI 講解影片</span></div>
+<div class="go"><a class="btn btn-main" href="https://www.vidnoz.com/" target="_blank" rel="noopener">開啟 Vidnoz ↗</a></div>
+</article>
+<!-- 12 -->
+<article class="card" data-cats="audio media" data-kw="voai 台灣口音 臺灣口音 影音 ai 配音 朗讀">
+<div class="card-top"><span class="tile t-rose">音</span><span class="badge">外部平台</span></div>
+<h3>12. VOAI 超擬真臺灣口音 AI 影音</h3>
+<p class="pain"><b>用在這步：</b>把聽力三明治的朗讀稿，變成自然臺灣口音的音檔或影音。</p>
+<dl><div><dt>適合</dt><dd>聽力音檔、課文朗讀、口說示範</dd></div></dl>
+<div class="tags"><span>臺灣口音</span><span>影音合一</span></div>
+<div class="go"><a class="btn btn-main" href="https://www.voai.ai/" target="_blank" rel="noopener">開啟 VOAI ↗</a></div>
+</article>
+<!-- 13 -->
+<article class="card" data-cats="audio" data-kw="雅婷 文字轉語音 tts 朗讀 台灣 yating 語音合成">
+<div class="card-top"><span class="tile t-rose">讀</span><span class="badge">外部平台</span></div>
+<h3>13. 雅婷文字轉語音</h3>
+<p class="pain"><b>用在這步：</b>課文、生詞例句、聽力稿貼進去，立刻有清楚的臺灣華語朗讀。</p>
+<dl><div><dt>適合</dt><dd>跟讀練習、聽力測驗音檔、無障礙朗讀</dd></div></dl>
+<div class="tags"><span>臺灣華語</span><span>操作最簡單</span></div>
+<div class="go"><a class="btn btn-main" href="https://tts.yating.tw/" target="_blank" rel="noopener">開啟雅婷 TTS ↗</a></div>
+</article>
+<!-- 14 -->
+<article class="card" data-cats="audio" data-kw="ttsmaker 馬克 語音生成 tts 多語 朗讀 mp3">
+<div class="card-top"><span class="tile t-rose">聲</span><span class="badge">外部平台</span></div>
+<h3>14. TTSMaker 馬克語音生成</h3>
+<p class="pain"><b>用在這步：</b>需要多種聲音、不同語速備用音檔時，用它快速量產並下載 MP3。</p>
+<dl><div><dt>適合</dt><dd>分級聽力（慢速／常速兩版）、對話雙角色配音</dd></div></dl>
+<div class="tags"><span>可調語速</span><span>MP3 下載</span></div>
+<div class="go"><a class="btn btn-main" href="https://ttsmaker.com/zh-hk" target="_blank" rel="noopener">開啟 TTSMaker ↗</a></div>
+</article>
+</div>
+</section>
+
+<section class="block" id="workspace">
+<div class="sec-head"><h2>線上工作區</h2><p>7 個生成器直接在這頁運作：填欄位 → 生成 → 複製或下載，貼到 AI／簡報／語音工具就能用。</p></div>
+<div class="workspace">
+<div class="tabs" role="tablist" aria-label="生成器切換">
+<button class="tab" role="tab" data-tab="vocab" aria-selected="true">生詞簡報</button>
+<button class="tab" role="tab" data-tab="grammar" aria-selected="false">語法點簡報</button>
+<button class="tab" role="tab" data-tab="visual" aria-selected="false">表徵圖／影片</button>
+<button class="tab" role="tab" data-tab="level" aria-selected="false">教材健檢</button>
+<button class="tab" role="tab" data-tab="gap" aria-selected="false">資訊差工作單</button>
+<button class="tab" role="tab" data-tab="listening" aria-selected="false">聽力三明治 ★自創</button>
+<button class="tab" role="tab" data-tab="hanzi" aria-selected="false">漢字故事卡 ★自創</button>
+</div>
+
+<!-- VOCAB -->
+<div class="panel active" data-panel="vocab">
+<h3>生詞簡報製作提示詞生成器</h3>
+<p class="sub">產出的提示詞會鎖定程度：例句只能用該級別以下詞彙，每個生詞固定一頁，避免 AI 自由發揮到超綱。</p>
+<div class="form-grid">
+<div class="field" style="grid-column:1/-1"><label for="vWords">生詞清單（一行一個，或用頓號分隔）</label><textarea id="vWords">捷運、排隊、悠遊卡、尖峰時間</textarea></div>
+<div class="field"><label for="vLevel">學習者程度</label><select id="vLevel"><option>A1 入門</option><option selected>A2 初級</option><option>B1 中級</option><option>B2 中高級</option><option>C1 高級</option></select></div>
+<div class="field"><label for="vAge">學習者背景</label><select id="vAge"><option>成人（一般）</option><option>青少年</option><option>兒童</option><option>商務人士</option></select></div>
+<div class="field" style="grid-column:1/-1"><label>每頁要包含</label><div class="checks">
+<label class="check"><input type="checkbox" class="vOpt" value="拼音與注音對照" checked>拼音＋注音</label>
+<label class="check"><input type="checkbox" class="vOpt" value="兩個生活情境例句（附英文翻譯）" checked>情境例句</label>
+<label class="check"><input type="checkbox" class="vOpt" value="一張示意圖的圖像描述" checked>示意圖描述</label>
+<label class="check"><input type="checkbox" class="vOpt" value="常見搭配詞與易混淆詞提醒" checked>搭配與易混詞</label>
+<label class="check"><input type="checkbox" class="vOpt" value="頁末一題立即檢核小題" checked>檢核小題</label>
+</div></div>
+</div>
+<div class="panel-actions"><button class="btn btn-main" data-gen="vocab">生成提示詞</button><button class="btn btn-ghost" data-copy="out-vocab">複製結果</button><button class="btn btn-ghost" data-dl="out-vocab" data-name="生詞簡報提示詞.txt">下載.txt</button></div>
+<textarea class="output" id="out-vocab" readonly placeholder="按「生成提示詞」，結果會出現在這裡…"></textarea>
+<p class="status" data-status></p>
+</div>
+
+<!-- GRAMMAR -->
+<div class="panel" data-panel="grammar">
+<h3>語法點簡報製作提示詞生成器</h3>
+<p class="sub">流程固定為「情境導入 → 發現規則 → 對比辨錯 → 分層練習 → 出口檢核」，並要求 AI 標出最常見的偏誤，講法不會超出程度。</p>
+<div class="form-grid">
+<div class="field"><label for="gPoint">語法點</label><input id="gPoint" value="「把」字句"></div>
+<div class="field"><label for="gLevel">學習者程度</label><select id="gLevel"><option>A1 入門</option><option>A2 初級</option><option selected>B1 中級</option><option>B2 中高級</option><option>C1 高級</option></select></div>
+<div class="field"><label for="gTime">課程時間</label><select id="gTime"><option>25 分鐘</option><option selected>40 分鐘</option><option>50 分鐘</option><option>90 分鐘</option></select></div>
+<div class="field"><label for="gFocus">本課重點／學生常見困難</label><input id="gFocus" value="學生常忘記「把」後面要接結果或趨向，不會只說「我把書看」"></div>
+</div>
+<div class="panel-actions"><button class="btn btn-main" data-gen="grammar">生成提示詞</button><button class="btn btn-ghost" data-copy="out-grammar">複製結果</button><button class="btn btn-ghost" data-dl="out-grammar" data-name="語法點簡報提示詞.txt">下載.txt</button></div>
+<textarea class="output" id="out-grammar" readonly placeholder="按「生成提示詞」，結果會出現在這裡…"></textarea>
+<p class="status" data-status></p>
+<div class="align-note"><b>防錯設計：</b>提示詞會要求 AI「先確認語法說明正確，才生成例句」，並禁止使用該程度以上的詞彙與句型，避免把簡化說法講成錯誤規則。</div>
+</div>
+
+<!-- VISUAL -->
+<div class="panel" data-panel="visual">
+<h3>生詞示意表徵圖／影片生成器</h3>
+<p class="sub">抽象詞最難教。這裡產出「看得懂的畫面」：繪圖提示詞＋短影片分鏡，人物、場景都指定臺灣生活情境，文化上不跑偏。</p>
+<div class="form-grid">
+<div class="field"><label for="visWord">生詞</label><input id="visWord" value="猶豫"></div>
+<div class="field"><label for="visLevel">學習者程度</label><select id="visLevel"><option>A2 初級</option><option selected>B1 中級</option><option>B2 中高級</option></select></div>
+<div class="field"><label for="visType">想要的成品</label><select id="visType"><option>示意圖（插畫風）</option><option>示意圖（照片風）</option><option>15 秒短影片</option><option>圖＋影片都要</option></select></div>
+<div class="field"><label for="visScene">情境（選填）</label><input id="visScene" value="在夜市攤位前，拿著錢包，不知道要買珍珠奶茶還是木瓜牛奶"></div>
+</div>
+<div class="panel-actions"><button class="btn btn-main" data-gen="visual">生成圖像／分鏡提示詞</button><button class="btn btn-ghost" data-copy="out-visual">複製結果</button><button class="btn btn-ghost" data-dl="out-visual" data-name="表徵圖影片提示詞.txt">下載.txt</button></div>
+<textarea class="output" id="out-visual" readonly placeholder="按「生成」，結果會出現在這裡…"></textarea>
+<p class="status" data-status></p>
+</div>
+
+<!-- LEVEL -->
+<div class="panel" data-panel="level">
+<h3>教材等級快速健檢</h3>
+<p class="sub">貼上課文先做第一關健檢（篇幅、句長、長句比例），再去國教院 COCT 做詞彙等級的權威確認，兩關都過才放心用。</p>
+<div class="form-grid">
+<div class="field" style="grid-column:1/-1"><label for="lvlText">課文／自編短文</label><textarea id="lvlText" style="min-height:110px">上個星期六，我跟朋友一起去淡水玩。我們先搭捷運到淡水站，然後沿著河邊慢慢散步。那天的天氣很好，天空很藍，我們一邊聊天，一邊吃冰淇淋。傍晚的時候，我們坐在河邊看夕陽，覺得非常放鬆。</textarea></div>
+<div class="field"><label for="lvlTarget">目標程度</label><select id="lvlTarget"><option>A1</option><option selected>A2</option><option>B1</option><option>B2</option><option>C1</option></select></div>
+</div>
+<div class="panel-actions"><button class="btn btn-main" data-gen="level">開始健檢</button><a class="btn btn-ghost" href="https://coct.naer.edu.tw/" target="_blank" rel="noopener">第二關：去 COCT 查詞彙等級 ↗</a><button class="btn btn-ghost" data-copy="out-level">複製報告</button></div>
+<textarea class="output" id="out-level" readonly placeholder="健檢報告會出現在這裡…"></textarea>
+<p class="status" data-status></p>
+</div>
+
+<!-- GAP -->
+<div class="panel" data-panel="gap">
+<h3>Information Gap 資訊差工作單生成器</h3>
+<p class="sub">核心規則只有一條：A 知道的，B 不能先看到；B 知道的，A 也不能先看到。學生只能靠開口問，才能把任務拼完。</p>
+<div class="form-grid">
+<div class="field"><label for="gapTopic">活動主題</label><select id="gapTopic"><option>排一週行程表（問時間與活動）</option><option>教室／校園平面圖（問位置）</option><option>購物比價（問價格與數量）</option><option>人物檔案配對（問外表與喜好）</option><option>交通路線（問怎麼去、多久）</option></select></div>
+<div class="field"><label for="gapLevel">學習者程度</label><select id="gapLevel"><option>A1 入門</option><option selected>A2 初級</option><option>B1 中級</option><option>B2 中高級</option></select></div>
+<div class="field"><label for="gapA">A 同學握有的資訊</label><textarea id="gapA">星期一到星期三的活動：游泳課、中文課、跟朋友吃飯的時間</textarea></div>
+<div class="field"><label for="gapB">B 同學握有的資訊</label><textarea id="gapB">星期四到星期日的活動：考試、打工、去臺北玩的時間</textarea></div>
+<div class="field" style="grid-column:1/-1"><label for="gapTask">共同任務（兩人問完後要一起完成的事）</label><input id="gapTask" value="找出兩個人都有空、可以一起去看電影的時間，並寫下來"></div>
+</div>
+<div class="panel-actions"><button class="btn btn-main" data-gen="gap">生成 A／B 工作單</button><button class="btn btn-ghost" data-copy="out-gap">複製結果</button><button class="btn btn-ghost" data-dl="out-gap" data-name="資訊差工作單.txt">下載.txt</button></div>
+<textarea class="output" id="out-gap" readonly placeholder="工作單文字版會出現在這裡…"></textarea>
+<div class="gap-preview" id="gapPreview" hidden>
+<div class="gap-sheet"><h4>同學 A 卷（不要給 B 看！）</h4><ul id="gapAList"></ul><div class="blank"></div><div class="blank"></div><p style="font-size:.85rem;color:var(--muted)">問 B 的句型提示會附在下載版裡。</p></div>
+<div class="gap-sheet"><h4>同學 B 卷（不要給 A 看！）</h4><ul id="gapBList"></ul><div class="blank"></div><div class="blank"></div><p style="font-size:.85rem;color:var(--muted)">問 A 的句型提示會附在下載版裡。</p></div>
+</div>
+<p class="status" data-status></p>
+</div>
+
+<!-- LISTENING -->
+<div class="panel" data-panel="listening">
+<h3>★ 自創 A｜聽力三明治生成器</h3>
+<p class="sub">聽力課最花時間的就是「寫稿＋出題＋錄音」三件事分開做。這個工具把它們疊成一份：上層生詞暖身、中層分級稿、下層分層題，朗讀稿還能直接送去配臺灣口音。</p>
+<div class="form-grid">
+<div class="field"><label for="lisTopic">聽力主題</label><input id="lisTopic" value="在便利商店寄包裹"></div>
+<div class="field"><label for="lisLevel">學習者程度</label><select id="lisLevel"><option>A1 入門</option><option selected>A2 初級</option><option>B1 中級</option><option>B2 中高級</option></select></div>
+<div class="field"><label for="lisLen">稿長</label><select id="lisLen"><option>短（約 120 字，1 分鐘）</option><option selected>中（約 220 字，1.5–2 分鐘）</option><option>長（約 350 字，2.5 分鐘）</option></select></div>
+<div class="field"><label>題型（至少留一層）</label><div class="checks">
+<label class="check"><input type="checkbox" class="lisQ" value="是非題（聽懂大意）" checked>是非題</label>
+<label class="check"><input type="checkbox" class="lisQ" value="選擇題（抓關鍵資訊：時間、地點、價格、數量）" checked>選擇題</label>
+<label class="check"><input type="checkbox" class="lisQ" value="填空題（關鍵詞聽寫）" checked>填空聽寫</label>
+<label class="check"><input type="checkbox" class="lisQ" value="開放回答（用一句話說出自己的想法）">開放回答</label>
+</div></div>
+</div>
+<div class="panel-actions"><button class="btn btn-main" data-gen="listening">生成聽力三明治</button><button class="btn btn-ghost" data-copy="out-listening">複製結果</button><button class="btn btn-ghost" data-dl="out-listening" data-name="聽力三明治.txt">下載.txt</button><a class="btn btn-ghost" href="https://tts.yating.tw/" target="_blank" rel="noopener">去雅婷配音 ↗</a><a class="btn btn-ghost" href="https://www.voai.ai/" target="_blank" rel="noopener">去 VOAI 配音 ↗</a></div>
+<textarea class="output" id="out-listening" readonly placeholder="聽力稿＋題目規格會出現在這裡，貼給 AI 就能拿到完整成品…"></textarea>
+<p class="status" data-status></p>
+<div class="align-note"><b>程度對齊：</b>規格會要求稿件「生詞不超過 5 個且先在暖身層教過、句子平均不超過該級別句長上限、數字與時間先慢速唸一次」，學生不會第一句就陣亡。</div>
+</div>
+
+<!-- HANZI -->
+<div class="panel" data-panel="hanzi">
+<h3>★ 自創 B｜漢字故事卡生成器</h3>
+<p class="sub">不背筆畫，背故事。每個字拆成學生已經學過的部件，編成一句看得見畫面的話，再提醒最容易寫錯的那一筆。</p>
+<div class="form-grid">
+<div class="field"><label for="hzChars">本課漢字（連著打，最多 8 字）</label><input id="hzChars" value="謝歡觀"></div>
+<div class="field"><label for="hzLevel">學習者程度</label><select id="hzLevel"><option>A1 入門</option><option selected>A2 初級</option><option>B1 中級</option></select></div>
+</div>
+<div class="panel-actions"><button class="btn btn-main" data-gen="hanzi">生成故事卡規格</button><button class="btn btn-ghost" data-copy="out-hanzi">複製結果</button><button class="btn btn-ghost" data-dl="out-hanzi" data-name="漢字故事卡.txt">下載.txt</button></div>
+<textarea class="output" id="out-hanzi" readonly placeholder="每字的拆解與故事卡規格會出現在這裡…"></textarea>
+<p class="status" data-status></p>
+<div class="align-note"><b>使用提醒：</b>部件拆解以「幫助記憶」為目的，遇到字源說法不確定的字，規格會要求標示「記憶故事，非字源」，不會把編的故事講成真 etymology。</div>
+</div>
+</div>
+</section>
+
+<section class="block" id="levels">
+<div class="sec-head"><h2>程度對照速查</h2><p>生成任何教材前，先對這張表：詞彙、句長、任務，三個都不能超標。</p></div>
+<div class="table-wrap"><table>
+<tr><th>程度</th><th>詞彙範圍（約）</th><th>建議句長</th><th>學生能完成的任務</th><th>評量方式</th></tr>
+<tr><td data-label="程度"><b>A1 入門</b></td><td data-label="詞彙範圍（約）">最常用 300–500 詞</td><td data-label="建議句長">單句 ≤ 10 字</td><td data-label="學生能完成的任務">自我介紹、買東西、問時間</td><td data-label="評量方式">指認、配對、跟讀</td></tr>
+<tr><td data-label="程度"><b>A2 初級</b></td><td data-label="詞彙範圍（約）">約 1,000 詞</td><td data-label="建議句長">單句 ≤ 15 字</td><td data-label="學生能完成的任務">描述日常作息、過去經驗</td><td data-label="評量方式">是非、選擇、簡單填空</td></tr>
+<tr><td data-label="程度"><b>B1 中級</b></td><td data-label="詞彙範圍（約）">約 2,500 詞</td><td data-label="建議句長">可連句成段</td><td data-label="學生能完成的任務">敘述事件、表達計畫與理由</td><td data-label="評量方式">選擇＋短答、資訊差任務</td></tr>
+<tr><td data-label="程度"><b>B2 中高級</b></td><td data-label="詞彙範圍（約）">約 5,000 詞</td><td data-label="建議句長">段落與轉折句</td><td data-label="學生能完成的任務">比較觀點、說明問題與解決辦法</td><td data-label="評量方式">短答、摘要、口頭報告</td></tr>
+<tr><td data-label="程度"><b>C1 高級</b></td><td data-label="詞彙範圍（約）">5,000 詞以上</td><td data-label="建議句長">長文與抽象表達</td><td data-label="學生能完成的任務">論證、評論、正式書信</td><td data-label="評量方式">申論、專題報告</td></tr>
+</table></div>
+</section>
+
+<section class="block" id="tips">
+<div class="sec-head"><h2>讓工具真的好用的三個心法</h2></div>
+<div class="tips">
+<div class="tip"><b>1. 先鎖程度，再談創意</b><p>每個生成器第一欄都是程度。AI 最常見的錯不是不 creative，而是偷偷用超綱詞——先鎖程度，產出才敢直接進教室。</p></div>
+<div class="tip"><b>2. 產出一定要能檢核</b><p>簡報要有出口題、聽力要有分層題、工作單要有共同任務。沒有檢核的活動只是熱鬧，學生學沒學會你不會知道。</p></div>
+<div class="tip"><b>3. 圖、音、文要互相支援</b><p>同一個生詞：簡報講一次、表徵圖看一次、聽力稿聽一次、漢字卡寫一次。四次不同形式的相遇，比抄十遍更記得住。</p></div>
+</div>
+</section>
+
+<footer>備課工具箱 ｜ 內建生成器在本頁瀏覽器中運作，不上傳資料；外部平台開啟後依各平台條款使用。</footer>
+</div>
+
+<script>
+var $=function(id){return document.getElementById(id)};
+function val(id){var e=$(id);return e?e.value.trim():""}
+function checkedVals(cls){var r=[],es=document.querySelectorAll("."+cls);for(var i=0;i<es.length;i++){if(es[i].checked)r.push(es[i].value)}return r}
+function setOut(id,text){var o=$(id);o.value=text;var p=o.closest(".panel");if(p){var s=p.querySelector("[data-status]");if(s)s.textContent="已生成！按「複製結果」貼到 AI 或文件中即可使用。"}o.focus();o.scrollIntoView({behavior:"smooth",block:"nearest"})}
+
+/* ---------- tabs ---------- */
+function openTab(name){
+var tabs=document.querySelectorAll(".tab"),panels=document.querySelectorAll(".panel"),i;
+for(i=0;i<tabs.length;i++)tabs[i].setAttribute("aria-selected",tabs[i].getAttribute("data-tab")===name?"true":"false");
+for(i=0;i<panels.length;i++)panels[i].classList.toggle("active",panels[i].getAttribute("data-panel")===name);
+}
+document.querySelectorAll(".tab").forEach(function(t){t.addEventListener("click",function(){openTab(t.getAttribute("data-tab"))})});
+document.querySelectorAll("[data-open-tab]").forEach(function(a){a.addEventListener("click",function(){openTab(a.getAttribute("data-open-tab"))})});
+
+/* ---------- search & filter ---------- */
+var curCat="all";
+function applyFilter(){
+var q=$("search").value.trim().toLowerCase(),cards=document.querySelectorAll("#cardGrid .card"),shown=0,i;
+for(i=0;i<cards.length;i++){
+var c=cards[i],cats=(" "+(c.getAttribute("data-cats")||"")+" ");
+var catOk=(curCat==="all"||cats.indexOf(" "+curCat+" ")>-1);
+var text=(c.textContent+" "+(c.getAttribute("data-kw")||"")).toLowerCase();
+var qOk=(!q||text.indexOf(q)>-1);
+var show=catOk&&qOk;
+c.hidden=!show;c.classList.toggle("is-hidden",!show);if(show)shown++;
+}
+$("resultNote").textContent="顯示 "+shown+" / "+cards.length+" 個工具"+(q?"（搜尋："+$("search").value.trim()+"）":"");
+}
+function selectChip(btn){
+if(!btn)return;
+var chips=document.querySelectorAll(".chip"),i;
+for(i=0;i<chips.length;i++)chips[i].setAttribute("aria-pressed",chips[i]===btn?"true":"false");
+curCat=btn.getAttribute("data-cat")||"all";applyFilter();
+}
+var chipBar=$("chipBar");
+if(chipBar){
+chipBar.addEventListener("click",function(e){
+var t=e.target,btn=null,n;
+if(t&&t.closest){btn=t.closest(".chip")}
+if(!btn){n=t;while(n&&n!==chipBar){if(n.classList&&(" "+n.className+" ").indexOf(" chip ")>-1){btn=n;break}n=n.parentNode}}
+selectChip(btn);
+});
+}
+$("search").addEventListener("input",applyFilter);applyFilter();
+
+/* ---------- back to filter (button is created only when needed) ---------- */
+var filterBar=$("filterBar"),toolsSec=$("tools"),toTopBtn=null,toTopHideTimer=null;
+function ensureToTop(){
+if(toTopBtn)return toTopBtn;
+toTopBtn=document.createElement("button");
+toTopBtn.type="button";toTopBtn.id="backToFilter";toTopBtn.className="to-top";toTopBtn.setAttribute("aria-label","回到分類篩選");
+toTopBtn.textContent="↑ 回到分類";
+toTopBtn.addEventListener("click",function(){
+var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var behavior=reduce?"auto":"smooth";
+if(filterBar){
+var y=(window.pageYOffset||0)+filterBar.getBoundingClientRect().top-70;
+window.scrollTo({top:y>0?y:0,behavior:behavior});
+}else{
+window.scrollTo({top:0,behavior:behavior});
+}
+});
+document.body.appendChild(toTopBtn);
+return toTopBtn;
+}
+function updateToTop(){
+var y=window.pageYOffset||document.documentElement.scrollTop||0;
+var past=toolsSec?(toolsSec.getBoundingClientRect().bottom<120):(y>600);
+var show=past&&y>300;
+if(show){
+if(toTopHideTimer){clearTimeout(toTopHideTimer);toTopHideTimer=null}
+var b=ensureToTop();
+if(!b.classList.contains("show")){void b.offsetWidth;b.classList.add("show")}
+}else if(toTopBtn){
+toTopBtn.classList.remove("show");
+if(!toTopHideTimer){
+toTopHideTimer=setTimeout(function(){
+if(toTopBtn&&!toTopBtn.classList.contains("show")){toTopBtn.remove();toTopBtn=null}
+toTopHideTimer=null;
+},320);
+}
+}
+}
+window.addEventListener("scroll",updateToTop,{passive:true});
+window.addEventListener("resize",updateToTop);
+updateToTop();
+
+/* ---------- generators ---------- */
+var LEVEL_RULE={"A1 入門":"只能用最常用的 300–500 詞，單句不超過 10 個字，每句只放一個新資訊","A2 初級":"只能用約 1,000 個常用詞，單句不超過 15 個字，可用簡單連詞（因為、所以、但是）","B1 中級":"可用約 2,500 詞，能連句成段，可用「把、被、比」等中級句型","B2 中高級":"可用約 5,000 詞，可用轉折與因果的複句，開始處理抽象話題","C1 高級":"可用 5,000 詞以上，可處理抽象與正式語體","A1":"同 A1","A2":"同 A2","B1":"同 B1","B2":"同 B2","C1":"同 C1"};
+function ruleFor(lv){return LEVEL_RULE[lv]||LEVEL_RULE["A2 初級"]}
+
+var gens={
+vocab:function(){
+var words=val("vWords").split(/[、,，\n]+/).filter(function(w){return w.trim()});
+var lv=val("vLevel"),opts=checkedVals("vOpt");
+var t="你是一位華語教材設計師，請為以下生詞製作教學簡報（每詞一頁，共 "+words.length+" 頁）。\n\n";
+t+="生詞："+words.join("、")+"\n學習者："+lv+"，"+val("vAge")+"\n程度限制："+ruleFor(lv)+"。例句嚴禁用到本清單以外的新生詞，若不得不用，先在該頁下方用最簡單的話解釋。\n\n";
+t+="每頁固定包含：\n"+(opts.length?opts.map(function(o,i){return (i+1)+". "+o}).join("\n"):"1. 拼音、詞性與一句情境例句")+"\n\n";
+t+="格式要求：標題只放生詞本字（大字），例句標出本詞位置，圖片描述要能直接拿去生成示意圖。最後附一頁總複習：把全部生詞放進同一個生活情境小故事裡（不超過 80 字），並出 3 題檢核題附答案。";
+setOut("out-vocab",t);
+},
+grammar:function(){
+var lv=val("gLevel");
+var t="你是一位華語語法教學專家，請設計一份教「"+val("gPoint")+"」的簡報，課程 "+val("gTime")+"，對象為 "+lv+" 學習者。\n\n";
+t+="程度限制："+ruleFor(lv)+"。\n本課重點／學生困難："+val("gFocus")+"\n\n";
+t+="請嚴格依這個流程出稿：\n1. 情境導入（2 頁）：用一個生活短情境讓學生先「聽懂意思」，還不要講規則。\n2. 發現規則（2 頁）：並列 3 組正確例句，請學生觀察共同點，再用一句最簡單的話歸納規則；規則說法若是教學簡化版，請註明「本課先這樣記」。\n3. 對比辨錯（2 頁）：給 3 個學生最常寫錯的句子（含本課重點提到的偏誤），讓學生先改錯，再公布答案與原因。\n4. 分層練習（3 頁）：由易到難——選填、改寫、看圖造句，每題附答案。\n5. 出口檢核（1 頁）：1 題必須獨立完成的小任務，附評分標準（做到什麼算通過）。\n\n";
+t+="禁止事項：不要使用本程度以上的詞彙與句型；不要一次塞入該語法點的所有例外；例句必須自然、是臺灣日常會真的說出口的話。生成前請先自我檢查語法說明是否正確，有疑慮處標示「待教師確認」，不要杜撰。";
+setOut("out-grammar",t);
+},
+visual:function(){
+var w=val("visWord"),lv=val("visLevel"),type=val("visType"),scene=val("visScene")||"臺灣日常生活場景";
+var t=""+w+"（"+lv+"）\n"+scene+"\n\n";
+if(type.indexOf("圖")>-1||type.indexOf("都要")>-1){
+t+="◆ 示意圖繪圖提示詞（貼進任何 AI 繪圖工具）\n中文：清楚表現「"+w+"」這個意思的畫面——"+scene+"，主角表情與肢體動作要能讓人一眼猜出這個詞，不要出現任何文字、不要用抽象符號。臺灣街景與日常服裝，畫面乾淨、主體明確。\nEnglish: A clear, unambiguous illustration expressing the meaning of the Mandarin word \""+w+"\", scene: Taiwanese daily life, expressive facial expression and body language, no text, no letters, clean composition, single focal subject.\n\n";
+}
+if(type.indexOf("影片")>-1||type.indexOf("都要")>-1){
+t+="◆ 15 秒短影片分鏡（貼進 Vidnoz 等影片工具，或照著拍）\n鏡頭 1（0–5 秒）：建立情境——"+scene+"，主角登場。\n鏡頭 2（5–10 秒）：衝突／猶豫的瞬間，鏡頭特寫主角表情與手部動作，把「"+w+"」演到最明顯。\n鏡頭 3（10–15 秒）：主角做出決定，畫面定格，教師在此停住問學生：「他剛剛怎麼了？」再公布生詞。\n\n";
+}
+t+="◆ 課堂提問（看圖／看片後依序問）\n1. 你看到什麼？他在哪裡？\n2. 他的表情怎麼樣？他想做什麼？\n3. 用今天的生詞說一句話：他很＿＿，因為＿＿。";
+setOut("out-visual",t);
+},
+level:function(){
+var text=val("lvlText"),target=val("lvlTarget");
+var clean=text.replace(/\s/g,"");
+var sentences=text.split(/[。！？]/).filter(function(s){return s.trim().length>0});
+var avg=sentences.length?Math.round(clean.length/sentences.length):0;
+var longN=sentences.filter(function(s){return s.length>25}).length;
+var limits={"A1":10,"A2":15,"B1":22,"B2":30,"C1":99};
+var lim=limits[target]||15;
+var verdict=avg<=lim?"✓ 平均句長在 "+target+" 建議範圍內":"⚠ 平均句長超過 "+target+" 建議上限（"+lim+" 字），建議拆短句子";
+var r="目標程度："+target+"\n總字數（不含空白）："+clean.length+" 字｜句子數："+sentences.length+" 句｜平均句長："+avg+" 字｜超過 25 字的長句："+longN+" 句\n\n判斷："+verdict+"\n\n下一步（第二關・權威確認）：\n1. 到國教院 COCT（coct.naer.edu.tw）逐一查詢文中較難的詞彙等級。\n2. 若出現 3 個以上高於 "+target+" 的詞彙，先換成同級常用詞，或在課文旁加圖解註釋，不要整篇換掉。\n3. 長句處理原則：一句只留一個主要動作，其餘拆成下一句。\n\n注意：本健檢以句長與篇幅做快速把關，不取代 COCT 的詞彙等級判定；正式選材請兩關都確認。";
+setOut("out-level",r);
+},
+gap:function(){
+var topic=val("gapTopic"),lv=val("gapLevel"),A=val("gapA"),B=val("gapB"),task=val("gapTask");
+function lines(s){return s.split(/[、,，；;\n]+/).map(function(x){return x.trim()}).filter(Boolean)}
+var aL=lines(A),bL=lines(B),i;
+var t="主題："+topic+"｜程度："+lv+"\n程度限制："+ruleFor(lv)+"，問句只用本級句型。\n共同任務："+task+"\n\n";
+t+="——— 同學 A 卷（印出後只發給 A，不要讓 B 看到）———\n你知道的資訊：\n"+aL.map(function(x,i){return (i+1)+". "+x}).join("\n")+"\n你不知道、要問 B 的：B 那邊的全部資訊。\n你可以這樣問：請問，＿＿是什麼時候？／＿＿在哪裡？／你那邊有＿＿嗎？\n問完以後，把答案寫在空格裡，最後跟 B 一起完成共同任務。\n\n";
+t+="——— 同學 B 卷（印出後只發給 B，不要讓 A 看到）———\n你知道的資訊：\n"+bL.map(function(x,i){return (i+1)+". "+x}).join("\n")+"\n你不知道、要問 A 的：A 那邊的全部資訊。\n你可以這樣問：請問，＿＿是什麼時候？／＿＿在哪裡？／你那邊有＿＿嗎？\n問完以後，把答案寫在空格裡，最後跟 A 一起完成共同任務。\n\n";
+t+="——— 教師版 ——\n答案就是 A、B 兩份資訊的合併。巡堂時只聽兩件事：(1) 學生有沒有真的用問句問，而不是偷看對方的工作單；(2) 共同任務有沒有完成。活動結束用 2 分鐘全班核對答案。";
+setOut("out-gap",t);
+var pa=$("gapAList"),pb=$("gapBList");pa.innerHTML="";pb.innerHTML="";
+aL.forEach(function(x){var li=document.createElement("li");li.textContent=x;pa.appendChild(li)});
+bL.forEach(function(x){var li=document.createElement("li");li.textContent=x;pb.appendChild(li)});
+$("gapPreview").hidden=false;
+},
+listening:function(){
+var lv=val("lisLevel"),qs=checkedVals("lisQ");
+var t="主題："+val("lisTopic")+"｜程度："+lv+"｜稿長："+val("lisLen")+"\n請依規格交給 AI 生成完整成品，或由教師照規格自寫。\n程度限制："+ruleFor(lv)+"。\n\n";
+t+="第一層｜生詞暖身（先教，不要先考）\n・從稿中挑最多 5 個關鍵生詞，先用一句話＋一個生活例句教完，學生沒學過的詞不准直接出現在稿裡當考點。\n\n";
+t+="第二層｜分級聽力稿\n・形式：兩人對話或一人敘述，場景只限："+val("lisTopic")+"。\n・數字、時間、價格第一次出現時要放慢並重複一次（朗讀稿請在該處標示〔慢速重複〕）。\n・全稿只能用本級詞彙；超過本級的必要詞，必須已在第一層教過。\n・朗讀指示：臺灣華語口音、自然語速；完成後把純朗讀稿貼到雅婷 TTS 或 VOAI 生成音檔，另存一版 0.85 倍速給程度較弱的學生。\n\n";
+t+="第三層｜分層題目（由易到難，附答案與稿中依據句）\n"+(qs.length?qs.map(function(q,i){return (i+1)+". "+q+" × 2 題"}).join("\n"):"1. 是非題 × 2 題")+"\n\n";
+t+="教師檢查清單：□ 生詞 ≤ 5 個且都教過 □ 每題答案都能在稿中找到依據句 □ 慢速版與常速版音檔都備好 □ 先放慢速版、再放常速版，不要一開始就用常速";
+setOut("out-listening",t);
+},
+hanzi:function(){
+var raw=val("hzChars").replace(/\s/g,""),chars=raw.split("").slice(0,8),lv=val("hzLevel");
+if(!chars.length){setOut("out-hanzi","請先輸入至少一個漢字。");return}
+var t="程度："+lv+"｜共 "+chars.length+" 字\n把下面規格貼給 AI，一字產生一張卡；或由教師照規格手作。\n\n";
+chars.forEach(function(c,i){
+t+="——— 第 "+(i+1)+" 張卡：「"+c+"」———\n1. 部件拆解：把「"+c+"」拆成學生已學過的部件或獨體字，逐一標出每個部件在這個字裡的位置（左／右／上／下／外包）。拆不出有意義部件時，就用筆畫分段，不要硬編部件。\n2. 記憶故事：用拆出的部件編一句 20 字以內、畫面具體的故事（有人、有動作、有場景）。若故事與真實字源不同，卡片角落必須標「記憶故事，幫助記住寫法」。\n3. 易混提醒：列 1 個最容易跟「"+c+"」寫混的字，並指出差別只在哪一筆。\n4. 練習欄：描紅 2 格、臨寫 2 格、空格 2 格，最後用「"+c+"」造一個跟學生自己生活有關的句子。\n5. 讀音欄：拼音＋注音，並標出聲調最容易讀錯的地方。\n\n";
+});
+t+="全套檢查：□ 每個故事都標明是否為字源 □ 易混字只挑最像的那一個，不要列一串 □ 造句必須是學生程度內真的說得出口的話";
+setOut("out-hanzi",t);
+}
+};
+document.querySelectorAll("[data-gen]").forEach(function(b){b.addEventListener("click",function(){gens[b.getAttribute("data-gen")]()})});
+
+/* ---------- copy & download ---------- */
+function flash(btn,msg){var old=btn.textContent;btn.textContent=msg;setTimeout(function(){btn.textContent=old},1600)}
+document.querySelectorAll("[data-copy]").forEach(function(b){b.addEventListener("click",function(){
+var o=$(b.getAttribute("data-copy"));if(!o.value){flash(b,"先生成內容");return}
+function done(){flash(b,"已複製 ✓")}
+if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(o.value).then(done,function(){o.select();document.execCommand("copy");done()})}
+else{o.select();document.execCommand("copy");done()}
+})});
+document.querySelectorAll("[data-dl]").forEach(function(b){b.addEventListener("click",function(){
+var o=$(b.getAttribute("data-dl"));if(!o.value){flash(b,"先生成內容");return}
+var blob=new Blob([o.value],{type:"text/plain;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+a.href=url;a.download=b.getAttribute("data-name");document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},800);flash(b,"已下載 ✓");
+})});
+</script>
+</body>
+</html>
